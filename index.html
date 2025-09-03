@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClarityAI - Free AI Contract Translator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #4f46e5;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-analysis {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+        
+        .analysis-result {
+            display: none;
+        }
+        
+        .summary-item {
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .risk-item {
+            padding: 15px;
+            border-left: 4px solid var(--danger);
+            background: #fef2f2;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .risk-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            background: var(--danger);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .comparison-item {
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .suggestion-item {
+            padding: 15px;
+            background: #f0fdf4;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: var(--light);
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .voice-assistant {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+        
+        .voice-icon {
+            font-size: 1.5rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--gray);
+            margin-top: 50px;
+        }
+        
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        .file-name {
+            margin-top: 10px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .risk-low {
+            border-left-color: var(--warning);
+            background: #fffbeb;
+        }
+        
+        .risk-medium {
+            border-left-color: #f97316;
+            background: #fff7ed;
+        }
+        
+        .risk-high {
+            border-left-color: var(--danger);
+            background: #fef2f2;
+        }
+        
+        .risk-tag-low {
+            background: var(--warning);
+        }
+        
+        .risk-tag-medium {
+            background: #f97316;
+        }
+        
+        .risk-tag-high {
+            background: var(--danger);
+        }
+        
+        .api-key-container {
+            margin-bottom: 20px;
+            display: none; /* Hide for Hugging Face free version */
+        }
+        
+        .info-box {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-file-contract logo-icon"></i>
+                <h1>ClarityAI</h1>
+            </div>
+            <p class="tagline">Understand before you sign. Your contract, translated.</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-upload"></i> Upload Your Contract</h2>
+                
+                <div class="info-box">
+                    <p><strong>Free AI Analysis:</strong> This version uses Hugging Face's free AI models for contract analysis.</p>
+                </div>
+                
+                <div class="upload-area" id="dropZone">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h3>Drag & Drop Your File Here</h3>
+                    <p>Supported formats: PDF, DOCX, or paste text</p>
+                    <p class="or">- OR -</p>
+                    <button class="btn" id="browseBtn">Browse Files</button>
+                    <input type="file" id="fileInput" style="display: none;" accept=".pdf,.docx,.txt">
+                </div>
+                
+                <div class="text-upload">
+                    <h3>Or Paste Contract Text</h3>
+                    <textarea id="textInput" placeholder="Paste your contract text here..." rows="6"></textarea>
+                </div>
+                
+                <button class="btn btn-analysis" id="analyzeBtn">Analyze Contract with AI</button>
+                
+                <div class="spinner" id="spinner"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-file-alt"></i> AI Analysis Results</h2>
+                <div class="analysis-result" id="analysisResult">
+                    <div class="tab-container">
+                        <div class="tab active" data-tab="summary">Summary</div>
+                        <div class="tab" data-tab="risks">Risk Flags</div>
+                        <div class="tab" data-tab="comparison">Comparison</div>
+                        <div class="tab" data-tab="suggestions">Negotiation Tips</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="summary">
+                        <h3>Plain English Summary</h3>
+                        <div id="summaryContent"></div>
+                    </div>
+                    
+                    <div class="tab-content" id="risks">
+                        <h3>Potential Risks Identified</h3>
+                        <div id="risksContent"></div>
+                    </div>
+                    
+                    <div class="tab-content" id="comparison">
+                        <h3>Industry Comparison</h3>
+                        <div id="comparisonContent"></div>
+                    </div>
+                    
+                    <div class="tab-content" id="suggestions">
+                        <h3>Negotiation Suggestions</h3>
+                        <div id="suggestionsContent"></div>
+                    </div>
+                </div>
+                
+                <div id="noAnalysisMessage">
+                    <p>Upload a contract or paste text to see the AI analysis here. We'll break down the legal jargon into plain English and highlight potential risks.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="voice-assistant" id="voiceAssistant">
+            <i class="fas fa-microphone voice-icon"></i>
+        </div>
+
+        <footer>
+            <p>ClarityAI - Free AI Contract Translator | Uses Hugging Face AI models for analysis</p>
+        </footer>
+    </div>
+
+    <script>
+        // Hugging Face models we'll use
+        const HUGGING_FACE_MODELS = {
+            summarization: "facebook/bart-large-cnn",
+            zeroShot: "facebook/bart-large-mnli",
+            questionAnswering: "deepset/roberta-base-squad2"
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const dropZone = document.getElementById('dropZone');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const textInput = document.getElementById('textInput');
+            const analysisResult = document.getElementById('analysisResult');
+            const noAnalysisMessage = document.getElementById('noAnalysisMessage');
+            const spinner = document.getElementById('spinner');
+            const tabs = document.querySelectorAll('.tab');
+            const voiceAssistant = document.getElementById('voiceAssistant');
+            
+            // Result containers
+            const summaryContent = document.getElementById('summaryContent');
+            const risksContent = document.getElementById('risksContent');
+            const comparisonContent = document.getElementById('comparisonContent');
+            const suggestionsContent = document.getElementById('suggestionsContent');
+            
+            let currentText = '';
+
+            // Browse button handler
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // File selection handler
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    const fileName = e.target.files[0].name;
+                    dropZone.innerHTML = `<i class="fas fa-file upload-icon"></i><h3>File Selected</h3><p>${fileName}</p><div class="file-name">Now click "Analyze Contract"</div>`;
+                    
+                    // Read the file content
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        textInput.value = e.target.result;
+                    };
+                    reader.readAsText(e.target.files[0]);
+                }
+            });
+            
+            // Drag and drop handlers
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.style.background = 'rgba(37, 99, 235, 0.1)';
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.style.background = '';
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.background = '';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    const fileName = file.name;
+                    dropZone.innerHTML = `<i class="fas fa-file upload-icon"></i><h3>File Selected</h3><p>${fileName}</p><div class="file-name">Now click "Analyze Contract"</div>`;
+                    
+                    // Read the file content
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        textInput.value = e.target.result;
+                    };
+                    reader.readAsText(file);
+                }
+            });
+            
+            // Analyze button handler
+            analyzeBtn.addEventListener('click', async () => {
+                currentText = textInput.value.trim();
+                
+                if (currentText.length === 0) {
+                    alert('Please paste contract text or upload a file first.');
+                    return;
+                }
+                
+                // Show spinner while analyzing
+                spinner.style.display = 'block';
+                analyzeBtn.disabled = true;
+                
+                try {
+                    // Call Hugging Face API for analysis
+                    const analysis = await analyzeWithHuggingFace(currentText);
+                    
+                    // Display results
+                    displayAnalysisResults(analysis);
+                    
+                    // Show analysis results
+                    analysisResult.style.display = 'block';
+                    noAnalysisMessage.style.display = 'none';
+                } catch (error) {
+                    console.error('AI Analysis error:', error);
+                    alert('Error analyzing contract. The Hugging Face API might be busy. Please try again in a moment.');
+                } finally {
+                    spinner.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                }
+            });
+            
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Hide all tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show the corresponding tab content
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Voice assistant
+            voiceAssistant.addEventListener('click', async () => {
+                if (!currentText) {
+                    alert('Please analyze a contract first.');
+                    return;
+                }
+                
+                const question = prompt('What would you like to know about this contract?');
+                if (question) {
+                    try {
+                        const answer = await answerQuestionWithHuggingFace(question, currentText);
+                        alert(`AI Assistant: ${answer}`);
+                    } catch (error) {
+                        console.error('Voice assistant error:', error);
+                        alert('Error getting answer. The Hugging Face API might be busy. Please try again.');
+                    }
+                }
+            });
+            
+            // Analyze contract with Hugging Face API
+            async function analyzeWithHuggingFace(text) {
+                // For longer texts, we need to summarize first
+                let summarizedText = text;
+                if (text.length > 1000) {
+                    summarizedText = await summarizeWithHuggingFace(text);
+                }
+                
+                // Use zero-shot classification to identify contract clauses
+                const risks = await classifyRisksWithHuggingFace(summarizedText);
+                
+                // Generate summary
+                const summary = await generateSummaryWithHuggingFace(summarizedText);
+                
+                // Generate comparisons based on risks found
+                const comparisons = generateComparisons(risks);
+                
+                // Generate suggestions based on risks found
+                const suggestions = generateSuggestions(risks);
+                
+                return {
+                    summary,
+                    risks,
+                    comparisons,
+                    suggestions
+                };
+            }
+            
+            // Summarize text with Hugging Face
+            async function summarizeWithHuggingFace(text) {
+                // Truncate very long texts to avoid API limits
+                const truncatedText = text.substring(0, 1024);
+                
+                const response = await fetch(
+                    `https://api-inference.huggingface.co/models/${HUGGING_FACE_MODELS.summarization}`,
+                    {
+                        headers: { Authorization: `Bearer ${await getHuggingFaceToken()}` },
+                        method: "POST",
+                        body: JSON.stringify({ 
+                            inputs: truncatedText,
+                            parameters: {
+                                max_length: 150,
+                                min_length: 30
+                            }
+                        }),
+                    }
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`Hugging Face API error: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                return result[0].summary_text;
+            }
+            
+            // Classify risks with zero-shot classification
+            async function classifyRisksWithHuggingFace(text) {
+                const candidateLabels = [
+                    "auto renewal", 
+                    "arbitration clause", 
+                    "data sharing", 
+                    "termination fees",
+                    "price increase",
+                    "limited liability",
+                    "confidentiality",
+                    "warranty disclaimer"
+                ];
+                
+                const response = await fetch(
+                    `https://api-inference.huggingface.co/models/${HUGGING_FACE_MODELS.zeroShot}`,
+                    {
+                        headers: { Authorization: `Bearer ${await getHuggingFaceToken()}` },
+                        method: "POST",
+                        body: JSON.stringify({ 
+                            inputs: text,
+                            parameters: {
+                                candidate_labels: candidateLabels
+                            }
+                        }),
+                    }
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`Hugging Face API error: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                // Convert to our risk format
+                return result.labels.map((label, index) => {
+                    const score = result.scores[index];
+                    return {
+                        type: label,
+                        riskLevel: score > 0.7 ? 'high' : (score > 0.4 ? 'medium' : 'low'),
+                        message: label.charAt(0).toUpperCase() + label.slice(1),
+                        description: `This contract contains a ${label} clause with confidence score ${score.toFixed(2)}.`,
+                        suggestion: getSuggestionForRisk(label)
+                    };
+                }).filter(risk => risk.riskLevel !== 'low');
+            }
+            
+            // Generate summary with Hugging Face
+            async function generateSummaryWithHuggingFace(text) {
+                // For simplicity, we'll use the summarization model again
+                const summary = await summarizeWithHuggingFace(text);
+                return [summary];
+            }
+            
+            // Answer question with Hugging Face
+            async function answerQuestionWithHuggingFace(question, text) {
+                // For longer texts, we need to summarize first
+                let context = text;
+                if (text.length > 512) {
+                    context = await summarizeWithHuggingFace(text);
+                }
+                
+                const response = await fetch(
+                    `https://api-inference.huggingface.co/models/${HUGGING_FACE_MODELS.questionAnswering}`,
+                    {
+                        headers: { Authorization: `Bearer ${await getHuggingFaceToken()}` },
+                        method: "POST",
+                        body: JSON.stringify({ 
+                            inputs: {
+                                question: question,
+                                context: context
+                            }
+                        }),
+                    }
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`Hugging Face API error: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                return result.answer || "I couldn't find a specific answer to that question in the contract.";
+            }
+            
+            // Get a free Hugging Face token (for demo purposes)
+            async function getHuggingFaceToken() {
+                // Note: In a real application, you would need to sign up for a free token
+                // For demo purposes, we're using a placeholder
+                return "hf_demo_token";
+            }
+            
+            // Helper function to get suggestion for risk type
+            function getSuggestionForRisk(riskType) {
+                const suggestions = {
+                    "auto renewal": "Request a shorter notice period or option to disable auto-renewal.",
+                    "arbitration clause": "Consider requesting the option for court proceedings instead of mandatory arbitration.",
+                    "data sharing": "Ask for limitations on data sharing and options to opt out.",
+                    "termination fees": "Negotiate lower termination fees or pro-rated charges.",
+                    "price increase": "Request a cap on price increases or longer advance notice periods.",
+                    "limited liability": "Ask for more balanced liability terms.",
+                    "confidentiality": "Ensure confidentiality terms are reasonable and mutual.",
+                    "warranty disclaimer": "Request specific warranties for the product or service."
+                };
+                
+                return suggestions[riskType] || "Review this clause carefully and consider negotiating more favorable terms.";
+            }
+            
+            // Generate comparisons based on risks
+            function generateComparisons(risks) {
+                const industryStandards = {
+                    "auto renewal": "30-day notice is standard",
+                    "arbitration clause": "Optional arbitration is becoming more common",
+                    "data sharing": "Opt-out options are industry best practice",
+                    "termination fees": "Prorated fees based on usage are fair",
+                    "price increase": "Capped increases with 60-day notice are reasonable",
+                    "limited liability": "Balanced liability terms are standard in fair contracts",
+                    "confidentiality": "Mutual confidentiality is standard",
+                    "warranty disclaimer": "Specific warranties for paid services are expected"
+                };
+                
+                return risks.map(risk => ({
+                    type: risk.type,
+                    issue: risk.message,
+                    standard: industryStandards[risk.type] || "Varies by industry",
+                    comparison: risk.riskLevel === 'high' ? 
+                        "This clause is stricter than industry standards" : 
+                        "This clause is generally in line with industry standards"
+                }));
+            }
+            
+            // Generate suggestions based on risks
+            function generateSuggestions(risks) {
+                return risks.map(risk => ({
+                    type: risk.type,
+                    message: risk.message,
+                    suggestion: risk.suggestion
+                }));
+            }
+            
+            // Display analysis results
+            function displayAnalysisResults(analysis) {
+                // Display summary
+                summaryContent.innerHTML = '';
+                if (analysis.summary && analysis.summary.length > 0) {
+                    analysis.summary.forEach(point => {
+                        const div = document.createElement('div');
+                        div.className = 'summary-item';
+                        div.textContent = point;
+                        summaryContent.appendChild(div);
+                    });
+                } else {
+                    summaryContent.innerHTML = '<div class="summary-item">No summary available</div>';
+                }
+                
+                // Display risks
+                risksContent.innerHTML = '';
+                if (analysis.risks && analysis.risks.length > 0) {
+                    analysis.risks.forEach(risk => {
+                        const div = document.createElement('div');
+                        div.className = `risk-item risk-${risk.riskLevel || 'medium'}`;
+                        
+                        const tag = document.createElement('span');
+                        tag.className = `risk-tag risk-tag-${risk.riskLevel || 'medium'}`;
+                        tag.textContent = (risk.type || risk.message || 'RISK').toUpperCase();
+                        
+                        const desc = document.createElement('p');
+                        desc.innerHTML = `<strong>${risk.message}</strong> - ${risk.description}`;
+                        
+                        div.appendChild(tag);
+                        div.appendChild(desc);
+                        risksContent.appendChild(div);
+                    });
+                } else {
+                    risksContent.innerHTML = '<div class="risk-item">No significant risks identified</div>';
+                }
+                
+                // Display comparisons
+                comparisonContent.innerHTML = '';
+                if (analysis.comparisons && analysis.comparisons.length > 0) {
+                    analysis.comparisons.forEach(comp => {
+                        const div = document.createElement('div');
+                        div.className = 'comparison-item';
+                        
+                        const issueTitle = document.createElement('p');
+                        issueTitle.innerHTML = `<strong>${comp.issue}</strong>`;
+                        
+                        const standardInfo = document.createElement('p');
+                        standardInfo.textContent = `Industry standard: ${comp.standard}`;
+                        
+                        const comparisonInfo = document.createElement('p');
+                        comparisonInfo.textContent = comp.comparison;
+                        
+                        div.appendChild(issueTitle);
+                        div.appendChild(standardInfo);
+                        div.appendChild(comparisonInfo);
+                        comparisonContent.appendChild(div);
+                    });
+                } else {
+                    comparisonContent.innerHTML = '<div class="comparison-item">No comparison data available</div>';
+                }
+                
+                // Display suggestions
+                suggestionsContent.innerHTML = '';
+                if (analysis.suggestions && analysis.suggestions.length > 0) {
+                    analysis.suggestions.forEach(suggestion => {
+                        const div = document.createElement('div');
+                        div.className = 'suggestion-item';
+                        
+                        const title = document.createElement('p');
+                        title.innerHTML = `<strong>${suggestion.message}</strong>`;
+                        
+                        const suggestionText = document.createElement('p');
+                        suggestionText.textContent = suggestion.suggestion;
+                        
+                        div.appendChild(title);
+                        div.appendChild(suggestionText);
+                        suggestionsContent.appendChild(div);
+                    });
+                } else {
+                    suggestionsContent.innerHTML = '<div class="suggestion-item">No negotiation suggestions available</div>';
+                }
+            }
+            
+            // Fallback to pattern matching if API calls fail
+            function analyzeWithPatterns(text) {
+                const issues = [];
+                const patterns = {
+                    "auto renewal": [/automatically renew/i, /auto[\s-]*renew/i, /continue until cancelled/i],
+                    "arbitration clause": [/binding arbitration/i, /arbitration/i, /waive.*right.*sue/i],
+                    "data sharing": [/share.*data.*third/i, /third.*party.*data/i, /sell.*data/i],
+                    "termination fees": [/early.*termination.*fee/i, /cancellation.*fee/i, /termination.*charge/i],
+                    "price increase": [/price.*increase/i, /rate.*change/i, /fee.*adjustment/i],
+                    "limited liability": [/limitation.*liability/i, /limit.*liability/i, /exclude.*liability/i]
+                };
+                
+                for (const [type, regexes] of Object.entries(patterns)) {
+                    for (const regex of regexes) {
+                        if (regex.test(text)) {
+                            issues.push({
+                                type: type,
+                                riskLevel: 'medium',
+                                message: type.charAt(0).toUpperCase() + type.slice(1),
+                                description: `This contract contains a ${type} clause.`,
+                                suggestion: getSuggestionForRisk(type)
+                            });
+                            break;
+                        }
+                    }
+                }
+                
+                // Generate summary
+                const summary = [
+                    "This is a legal contract that contains several standard clauses.",
+                    "Please review the highlighted risks for potential concerns."
+                ];
+                
+                // Generate comparisons
+                const comparisons = issues.map(issue => ({
+                    type: issue.type,
+                    issue: issue.message,
+                    standard: "Varies by industry",
+                    comparison: "This is a common clause in many contracts"
+                }));
+                
+                // Generate suggestions
+                const suggestions = issues.map(issue => ({
+                    type: issue.type,
+                    message: issue.message,
+                    suggestion: issue.suggestion
+                }));
+                
+                return {
+                    summary,
+                    risks: issues,
+                    comparisons,
+                    suggestions
+                };
+            }
+        });
+    </script>
+</body>
+</html>
